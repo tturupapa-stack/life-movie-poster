@@ -28,6 +28,7 @@ export default function ResultPage() {
   const [userName, setUserName] = useState("");
   const [showContent, setShowContent] = useState(false);
   const [toast, setToast] = useState("");
+  const [canNativeShare, setCanNativeShare] = useState(false);
 
   useEffect(() => {
     const stored = sessionStorage.getItem("movieResult");
@@ -38,6 +39,7 @@ export default function ResultPage() {
     }
     setResult(JSON.parse(stored));
     setUserName(storedName || "");
+    setCanNativeShare(typeof navigator !== "undefined" && !!navigator.share);
     setTimeout(() => setShowContent(true), 400);
   }, [router]);
 
@@ -48,17 +50,19 @@ export default function ResultPage() {
 
   const getShareText = useCallback(() => {
     if (!result) return "";
-    return `🎬 내 인생이 영화가 된다면?\n\n🎞 제목: ${result.title}\n🎭 장르: ${result.genre}\n💬 "${result.tagline}"\n\n🌟 주연: ${result.cast.lead}\n⭐ 평점: ★ ${result.score}\n🎬 감독: ${result.director_style} 풍\n\n나도 만들어보기 👉`;
+    return `🎬 내 인생이 영화가 된다면?\n\n🎞 제목: ${result.title}\n🎭 장르: ${result.genre}\n💬 "${result.tagline}"\n\n🌟 주연: ${result.cast.lead}\n⭐ 평점: ★ ${result.score}\n🎬 감독: ${result.director_style} 풍\n\n#인생영화포스터 #AI영화포스터\n나도 만들어보기 👉`;
   }, [result]);
 
   const handleShare = useCallback(
     async (platform: string) => {
       const shareText = getShareText();
       const shareUrl =
-        typeof window !== "undefined" ? window.location.origin : "";
+        typeof window !== "undefined"
+          ? `${window.location.origin}?utm_source=share&utm_medium=social&utm_campaign=life_movie_poster`
+          : "";
 
       switch (platform) {
-        case "native":
+        case "social":
           if (typeof navigator !== "undefined" && navigator.share) {
             try {
               await navigator.share({
@@ -76,9 +80,7 @@ export default function ResultPage() {
           break;
         case "twitter":
           window.open(
-            `https://twitter.com/intent/tweet?text=${encodeURIComponent(
-              shareText
-            )}&url=${encodeURIComponent(shareUrl)}`,
+            `https://twitter.com/intent/tweet?text=${encodeURIComponent(`${result?.title} | ${result?.tagline}\n#인생영화포스터 #AI영화포스터`)}&url=${encodeURIComponent(shareUrl)}`,
             "_blank"
           );
           break;
@@ -102,14 +104,20 @@ export default function ResultPage() {
     );
   }
 
+  const titleClass = /[가-힣]/.test(result.title)
+    ? "tracking-normal leading-tight"
+    : "tracking-tight leading-none";
+  const posterAltText = `${userName}님의 인생 영화 포스터, 제목 ${result.title}, 장르 ${result.genre}, 태그라인 ${result.tagline}, 주연 ${result.cast.lead}, 평점 ${result.score}`;
+
   return (
     <main className="min-h-screen bg-cinematic relative overflow-hidden">
       {/* Dynamic ambient glow */}
       <div
         className="fixed top-0 left-1/2 -translate-x-1/2 w-[700px] h-[700px] rounded-full blur-[250px] opacity-[0.12] pointer-events-none"
         style={{ backgroundColor: result.mood_color }}
+        aria-hidden="true"
       />
-      <div className="fixed bottom-0 right-0 w-[400px] h-[400px] bg-gold-500/[0.03] rounded-full blur-[180px] pointer-events-none" />
+      <div className="fixed bottom-0 right-0 w-[400px] h-[400px] bg-gold-500/[0.03] rounded-full blur-[180px] pointer-events-none" aria-hidden="true" />
 
       {/* Toast notification */}
       {toast && (
@@ -120,7 +128,7 @@ export default function ResultPage() {
         </div>
       )}
 
-      <div className="relative z-10 max-w-lg mx-auto px-4 py-8">
+      <div className="relative z-10 max-w-xl mx-auto px-3 sm:px-4 py-6 sm:py-8">
         {/* Header */}
         <div
           className={`text-center mb-6 transition-all duration-700 ${
@@ -138,9 +146,11 @@ export default function ResultPage() {
         {/* Movie Poster Card */}
         <div
           ref={posterRef}
-          className={`poster-card rounded-2xl overflow-hidden transition-all duration-1000 delay-200 ${
+          className={`poster-card rounded-2xl overflow-hidden transition-all duration-1000 delay-200 max-w-[420px] mx-auto ${
             showContent ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
           }`}
+          role="img"
+          aria-label={posterAltText}
         >
           {/* Top gradient accent bar */}
           <div
@@ -148,6 +158,7 @@ export default function ResultPage() {
             style={{
               background: `linear-gradient(90deg, transparent, ${result.mood_color}, #d4a647, ${result.mood_color}, transparent)`,
             }}
+            aria-hidden="true"
           />
 
           {/* Poster visual area */}
@@ -155,7 +166,8 @@ export default function ResultPage() {
             className="relative aspect-[3/4]"
             style={{
               background: `radial-gradient(ellipse at 50% 30%, ${result.mood_color}44 0%, transparent 60%),
-                           linear-gradient(180deg, ${result.mood_color}22 0%, #060608 40%, ${result.mood_color}11 100%)`,
+                           linear-gradient(180deg, ${result.mood_color}22 0%, #060608 40%, ${result.mood_color}11 100%),
+                           linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.45) 42%, rgba(0,0,0,0.82) 100%)`,
             }}
           >
             {/* Top info: Genre + Rating */}
@@ -171,7 +183,7 @@ export default function ResultPage() {
             {/* Center: Title + Tagline */}
             <div className="absolute inset-0 flex items-center justify-center">
               <div className="text-center px-8">
-                <h2 className="text-5xl sm:text-6xl font-black text-white mb-4 tracking-tight leading-none">
+                <h2 className={`text-4xl sm:text-6xl font-black text-white mb-4 ${titleClass}`}>
                   {result.title}
                 </h2>
                 <div className="divider-gold w-16 mx-auto mb-4" />
@@ -186,7 +198,7 @@ export default function ResultPage() {
 
             {/* Bottom: Cast names */}
             <div className="absolute bottom-5 left-0 right-0 text-center">
-              <p className="text-white/80 text-sm tracking-[0.15em] font-light">
+              <p className="text-white/80 text-xs sm:text-sm tracking-[0.12em] sm:tracking-[0.15em] font-light px-5">
                 {result.cast.lead} · {result.cast.supporting1} · {result.cast.supporting2}
               </p>
             </div>
@@ -261,6 +273,7 @@ export default function ResultPage() {
             style={{
               background: `linear-gradient(90deg, transparent, ${result.mood_color}88, transparent)`,
             }}
+            aria-hidden="true"
           />
         </div>
 
@@ -274,22 +287,25 @@ export default function ResultPage() {
             내 영화 포스터를 공유하세요
           </p>
 
-          <div className="flex gap-2.5 justify-center">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <button
-              onClick={() => handleShare("native")}
-              className="flex-1 max-w-[130px] py-3 rounded-xl bg-[#FEE500] text-black text-sm font-semibold hover:bg-[#FDD835] transition-all hover:scale-[1.02] active:scale-100"
+              onClick={() => handleShare("social")}
+              className="w-full py-3 rounded-xl bg-[#FEE500] text-black text-sm font-semibold hover:bg-[#FDD835] transition-all hover:scale-[1.02] active:scale-100"
+              aria-label={canNativeShare ? "기기 공유하기" : "공유 문구와 링크 복사하기"}
             >
-              공유하기
+              공유하기 {canNativeShare ? "(기기)" : "(복사)"}
             </button>
             <button
               onClick={() => handleShare("twitter")}
-              className="flex-1 max-w-[130px] py-3 rounded-xl btn-secondary text-white text-sm font-medium"
+              className="w-full py-3 rounded-xl btn-secondary text-white text-sm font-medium"
+              aria-label="엑스에 공유하기"
             >
               𝕏 공유
             </button>
             <button
               onClick={() => handleShare("copy")}
-              className="flex-1 max-w-[130px] py-3 rounded-xl btn-secondary text-white text-sm font-medium"
+              className="w-full py-3 rounded-xl btn-secondary text-white text-sm font-medium"
+              aria-label="링크 복사하기"
             >
               링크 복사
             </button>
@@ -302,19 +318,23 @@ export default function ResultPage() {
             <p className="text-gray-400 text-sm mb-5">
               친구의 인생도 영화로 만들어보세요
             </p>
-            <Link href="/create">
-              <button className="btn-gold text-black font-bold py-3.5 px-10 rounded-xl text-sm tracking-wide">
-                🎬 친구 영화도 만들기
-              </button>
+            <Link
+              href="/create"
+              className="inline-flex items-center justify-center btn-gold text-black font-bold py-3.5 px-10 rounded-xl text-sm tracking-wide"
+              aria-label="친구 영화도 만들기"
+            >
+              🎬 친구 영화도 만들기
             </Link>
           </div>
 
           {/* New movie for myself */}
           <div className="text-center pt-2">
-            <Link href="/create">
-              <button className="text-gray-500 text-xs hover:text-gray-300 transition-colors underline underline-offset-4 decoration-gray-700">
-                다른 키워드로 다시 만들기
-              </button>
+            <Link
+              href="/create"
+              className="text-gray-500 text-xs hover:text-gray-300 transition-colors underline underline-offset-4 decoration-gray-700"
+              aria-label="다른 키워드로 다시 만들기"
+            >
+              다른 키워드로 다시 만들기
             </Link>
           </div>
 
@@ -323,8 +343,9 @@ export default function ResultPage() {
             <Link
               href="/"
               className="inline-flex items-center gap-1.5 text-gray-600 text-xs hover:text-gray-400 transition-colors"
+              aria-label="홈으로 돌아가기"
             >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M15 18l-6-6 6-6" />
               </svg>
               처음으로

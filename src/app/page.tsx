@@ -43,8 +43,8 @@ export default function Home() {
   return (
     <main className="bg-cinematic relative overflow-hidden">
       {/* Ambient light effects */}
-      <div className="fixed top-0 left-1/2 -translate-x-1/2 w-[800px] h-[600px] bg-gold-500/[0.03] rounded-full blur-[200px] pointer-events-none" />
-      <div className="fixed bottom-0 right-0 w-[500px] h-[500px] bg-blue-900/[0.05] rounded-full blur-[180px] pointer-events-none" />
+      <div className="fixed top-0 left-1/2 -translate-x-1/2 w-[800px] h-[600px] bg-gold-500/[0.03] rounded-full blur-[200px] pointer-events-none" aria-hidden="true" />
+      <div className="fixed bottom-0 right-0 w-[500px] h-[500px] bg-blue-900/[0.05] rounded-full blur-[180px] pointer-events-none" aria-hidden="true" />
 
       {/* Hero Section */}
       <section className="relative z-10 flex flex-col items-center justify-center min-h-screen px-4 text-center">
@@ -93,10 +93,12 @@ export default function Home() {
             mounted ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
           }`}
         >
-          <Link href="/create">
-            <button className="btn-gold text-black font-bold py-4 px-12 rounded-xl text-lg tracking-wide">
-              내 인생 영화 만들기
-            </button>
+          <Link
+            href="/create"
+            className="inline-flex items-center justify-center btn-gold text-black font-bold py-4 px-12 rounded-xl text-lg tracking-wide"
+            aria-label="내 인생 영화 만들기 시작"
+          >
+            내 인생 영화 만들기
           </Link>
           <p className="text-gray-600 text-xs mt-5 tracking-wide">
             30초면 완성 · 무료
@@ -104,7 +106,7 @@ export default function Home() {
         </div>
 
         {/* Scroll indicator */}
-        <div className="absolute bottom-10 flex flex-col items-center gap-2 text-gray-600">
+        <div className="absolute bottom-10 flex flex-col items-center gap-2 text-gray-600" aria-hidden="true">
           <span className="text-[10px] tracking-[0.3em] uppercase">Scroll</span>
           <div className="w-px h-8 bg-gradient-to-b from-gold-500/30 to-transparent" />
         </div>
@@ -128,6 +130,8 @@ export default function Home() {
               <div
                 key={index}
                 className="poster-card rounded-2xl overflow-hidden hover:scale-[1.02] transition-all duration-500 group"
+                role="img"
+                aria-label={`샘플 영화 포스터, 제목 ${poster.title}, 장르 ${poster.genre}, 태그라인 ${poster.tagline}, 감독 ${poster.director}, 출연 ${poster.cast}, 평점 ${poster.rating}`}
               >
                 {/* Top color bar */}
                 <div
@@ -197,10 +201,12 @@ export default function Home() {
           <p className="text-gray-500 mb-10 text-sm">
             이름, 키워드 3개, 장르만 선택하면 끝
           </p>
-          <Link href="/create">
-            <button className="btn-gold text-black font-bold py-4 px-12 rounded-xl text-lg tracking-wide">
-              지금 만들기
-            </button>
+          <Link
+            href="/create"
+            className="inline-flex items-center justify-center btn-gold text-black font-bold py-4 px-12 rounded-xl text-lg tracking-wide"
+            aria-label="지금 만들기 시작"
+          >
+            지금 만들기
           </Link>
         </div>
 

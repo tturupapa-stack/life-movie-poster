@@ -8,6 +8,8 @@
   --background: #050508;
   --foreground: #ededed;
   --gold: #d4a647;
+  --award-gold: #ffd700;
+  --cinema-red: #dc2626;
   --gold-light: #f0d78c;
   --gold-dark: #b8860b;
 }
@@ -28,9 +30,9 @@ body {
   background: linear-gradient(
     180deg,
     #050508 0%,
-    #0d0d1a 20%,
+    #120d16 20%,
     #121225 40%,
-    #0d0d1a 70%,
+    #1a0e12 70%,
     #050508 100%
   );
   min-height: 100vh;
@@ -62,10 +64,11 @@ body {
   left: 0;
   width: 100%;
   height: 100%;
-  opacity: 0.025;
+  opacity: 0.02;
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
   pointer-events: none;
   z-index: 9999;
+  animation: grainShift 8s steps(6) infinite;
 }
 
 /* Movie poster border */
@@ -100,7 +103,7 @@ body {
 }
 
 .btn-gold:hover {
-  background: linear-gradient(135deg, #f0d78c, #d4a647);
+  background: linear-gradient(135deg, #f0d78c, #ffd700);
   box-shadow: 0 0 40px rgba(212, 166, 71, 0.4);
   transform: translateY(-2px);
 }
@@ -118,7 +121,7 @@ body {
 
 .btn-secondary:hover {
   background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(212, 166, 71, 0.3);
+  border-color: color-mix(in srgb, var(--cinema-red) 45%, transparent);
 }
 
 /* Cinematic divider */
@@ -127,7 +130,8 @@ body {
   background: linear-gradient(
     90deg,
     transparent,
-    rgba(212, 166, 71, 0.4),
+    rgba(212, 166, 71, 0.4) 45%,
+    rgba(220, 38, 38, 0.45) 55%,
     transparent
   );
 }
@@ -144,19 +148,19 @@ body {
 
 /* Star rating */
 .star-rating {
-  color: #d4a647;
+  color: #ffd700;
   text-shadow: 0 0 12px rgba(212, 166, 71, 0.4);
 }
 
 /* Genre badge */
 .genre-badge {
-  border: 1px solid rgba(212, 166, 71, 0.4);
-  color: #d4a647;
+  border: 1px solid rgba(255, 215, 0, 0.45);
+  color: #ffd700;
   font-size: 0.65rem;
   padding: 3px 10px;
   letter-spacing: 0.15em;
   backdrop-filter: blur(8px);
-  background: rgba(212, 166, 71, 0.08);
+  background: linear-gradient(135deg, rgba(212, 166, 71, 0.16), rgba(220, 38, 38, 0.08));
 }
 
 /* Poster result card */
@@ -168,10 +172,11 @@ body {
     #080810 65%,
     #14100a 100%
   );
-  border: 1px solid rgba(212, 166, 71, 0.15);
+  border: 1px solid rgba(212, 166, 71, 0.2);
   box-shadow:
     0 30px 60px rgba(0, 0, 0, 0.9),
-    0 0 50px rgba(212, 166, 71, 0.06);
+    0 0 50px rgba(212, 166, 71, 0.08),
+    inset 0 0 90px rgba(220, 38, 38, 0.05);
 }
 
 /* Input styling */
@@ -188,8 +193,10 @@ textarea {
 input[type="text"]:focus,
 input[type="number"]:focus,
 textarea:focus {
-  border-color: rgba(212, 166, 71, 0.5);
-  box-shadow: 0 0 20px rgba(212, 166, 71, 0.08);
+  border-color: rgba(255, 215, 0, 0.55);
+  box-shadow:
+    0 0 0 3px rgba(220, 38, 38, 0.28),
+    0 0 24px rgba(212, 166, 71, 0.12);
   outline: none;
   background: rgba(255, 255, 255, 0.06);
 }
@@ -225,8 +232,36 @@ input[type="number"]::placeholder {
 
 /* Cinematic loading overlay */
 .loading-overlay {
-  background: rgba(5, 5, 8, 0.95);
+  background:
+    radial-gradient(circle at 50% 12%, rgba(220, 38, 38, 0.11), transparent 40%),
+    rgba(5, 5, 8, 0.95);
   backdrop-filter: blur(20px);
+}
+
+.cinema-strip {
+  width: min(360px, 85vw);
+  height: 22px;
+  overflow: hidden;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.cinema-strip-track {
+  width: max-content;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  animation: stripMove 9s linear infinite;
+}
+
+.cinema-strip-hole {
+  width: 14px;
+  height: 14px;
+  border-radius: 2px;
+  border: 1px solid rgba(255, 215, 0, 0.35);
+  background: rgba(220, 38, 38, 0.1);
 }
 
 /* Loading messages animation */
@@ -237,6 +272,17 @@ input[type="number"]::placeholder {
 /* Share toast */
 .toast {
   animation: toastSlide 0.3s ease-out;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid transparent;
+  box-shadow:
+    0 0 0 3px rgba(220, 38, 38, 0.35),
+    0 0 0 5px rgba(255, 215, 0, 0.5);
+  border-color: rgba(255, 215, 0, 0.7);
 }
 
 @keyframes spin {
@@ -267,6 +313,19 @@ input[type="number"]::placeholder {
 @keyframes filmRoll {
   0% { transform: translateX(0); }
   100% { transform: translateX(-50%); }
+}
+
+@keyframes stripMove {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+@keyframes grainShift {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(-1%, 1%); }
+  50% { transform: translate(1%, -1%); }
+  75% { transform: translate(1%, 1%); }
+  100% { transform: translate(0, 0); }
 }
 
 /* Number input spinner removal */
